@@ -26,7 +26,7 @@ Le protocole C# a été testé avec Java. La capture Windows, le son et les pilo
 
 ## Utilisation sur Mac
 
-1. Autoriser Med Cast à accéder au réseau local et à enregistrer l’écran et le son système dans les réglages de confidentialité de macOS. Relancer l’application si demandé. Choisir **Actualiser** après avoir ouvert une nouvelle fenêtre.
+1. Sur macOS 14 ou ultérieur, **Choisir avec macOS…** ouvre le sélecteur système pour autoriser une fenêtre ou un écran à la demande. Pour obtenir la liste complète, autoriser Med Cast à accéder au réseau local et à enregistrer l’écran et le son système dans les réglages de confidentialité de macOS. Relancer l’application si demandé. Choisir **Actualiser** après avoir ouvert une nouvelle fenêtre.
 2. Choisir l’écran ou la fenêtre, puis le son et la qualité. Économie envoie du 720p30 à 2 Mbit/s, Normal du 720p30 à 4 Mbit/s et Fluide du 720p60 à 6 Mbit/s. Ce sont des cibles. Un bureau fixe peut produire très peu d’images. Commencer en Normal.
 3. Choisir la TV dans le menu pour démarrer directement, ou saisir l’IP affichée par la TV et cliquer sur **Partager**. Saisir le PIN à quatre chiffres dans la minute. Le programme de test et l’application graphique ont des identités distinctes. Chacun demande son propre jumelage.
 4. **OK** sur la télécommande affiche les mesures. **Retour** quitte le récepteur. Sur l’écran d’attente, **Menu** efface tous les jumelages. Sur le Mac, utiliser **Arrêter** dans la fenêtre ou la barre des menus. Pour changer la source ou le son, arrêter puis relancer le partage.

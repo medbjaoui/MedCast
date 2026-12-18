@@ -22,7 +22,7 @@ func askPIN() throws -> String {
 struct Source: Identifiable {
   let id: String, name: String, filter: SCContentFilter
 }
-@MainActor final class Model: ObservableObject {
+@MainActor final class Model: NSObject, ObservableObject {
   @Published var ip = UserDefaults.standard.string(forKey: "ip") ?? ""
   @Published var devices = [String: String]()
   @Published var sources = [Source]()
@@ -35,6 +35,18 @@ struct Source: Identifiable {
   @Published var showStats = true
   private var link: Link?
   private var task: Task<Void, Never>?
+  @available(macOS 14, *)
+  func chooseSource() {
+    let picker = SCContentSharingPicker.shared
+    picker.remove(self)
+    picker.add(self)
+    var config = SCContentSharingPickerConfiguration()
+    config.allowedPickerModes = [.singleDisplay, .singleWindow]
+    config.allowsChangingSelectedContent = false
+    picker.defaultConfiguration = config
+    picker.isActive = true
+    picker.present()
+  }
   func refresh() {
     Task {
       let results = await Task.detached { discover() }.value
@@ -60,6 +72,12 @@ struct Source: Identifiable {
         if !sources.contains(where: { $0.id == selected }) { selected = sources.first?.id ?? "" }
         if !active { state = "Prêt à partager" }
       } catch {
+        if #available(macOS 14, *) {
+          if selected.isEmpty {
+            state = "Cliquez sur Choisir avec macOS pour autoriser une fenêtre ou un écran."
+          }
+          return
+        }
         state =
           "Autorisez Med Cast dans Réglages Système → Confidentialité et sécurité → Enregistrement de l’écran et de l’audio système, puis relancez l’application."
       }
@@ -171,6 +189,9 @@ struct Panel: View {
           if model.sources.isEmpty { Text("Aucune source").tag("") }
           ForEach(model.sources) { Text($0.name).lineLimit(1).tag($0.id) }
         }
+        if #available(macOS 14, *) {
+          Button("Choisir avec macOS…") { model.chooseSource() }
+        }
         Picker("Qualité", selection: $model.quality) {
           Text("Économie · 2 Mb/s").tag(0)
           Text("Normal · 4 Mb/s").tag(1)
@@ -213,6 +234,33 @@ struct Panel: View {
         model.stop()
         NSApp.terminate(nil)
       }
+    }
+  }
+}
+
+@available(macOS 14, *)
+extension Model: SCContentSharingPickerObserver {
+  nonisolated func contentSharingPicker(
+    _ picker: SCContentSharingPicker, didCancelFor stream: SCStream?
+  ) {
+    Task { @MainActor in if !active { state = "Sélection annulée" } }
+  }
+  nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
+    Task { @MainActor in state = error.localizedDescription }
+  }
+  nonisolated func contentSharingPicker(
+    _ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter, for stream: SCStream?
+  ) {
+    Task { @MainActor in
+      guard !active else { return }
+      sources.removeAll { $0.id == "system" }
+      sources.append(
+        Source(
+          id: "system",
+          name: filter.style == .display ? "Écran choisi dans macOS" : "Fenêtre choisie dans macOS",
+          filter: filter))
+      selected = "system"
+      state = "Prêt à partager"
     }
   }
 }
