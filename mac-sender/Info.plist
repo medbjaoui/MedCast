@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>fr.medcast.mac</string>
+<key>CFBundleExecutable</key><string>MedCast</string>
+<key>CFBundleName</key><string>Med Cast</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>NSLocalNetworkUsageDescription</key><string>Rechercher votre TV et transmettre l’écran sur le réseau local.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Partager le son du Mac avec la TV.</string>
+</dict></plist>

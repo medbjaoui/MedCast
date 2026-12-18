@@ -1,0 +1,33 @@
+name: Med Cast Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Protocole Java et C#
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build
+          javac -d build android-receiver/src/main/java/fr/medcast/Pair.java android-receiver/src/main/java/fr/medcast/Wire.java tests/Peer.java tests/Test.java
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          java -ea -cp build fr.medcast.Test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tests/Protocol
+      - name: Windows x64
+        run: dotnet publish windows-sender/MedCast.csproj -c Release -r win-x64 --self-contained true -o build/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MedCast-Windows-x64
+          path: |
+            build/windows/MedCast.exe
+            THIRD-PARTY.txt

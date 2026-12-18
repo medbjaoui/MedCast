@@ -1,0 +1,3 @@
+tasks.register('assembleRelease', Exec) {
+    commandLine 'bash', 'build.sh'
+}
